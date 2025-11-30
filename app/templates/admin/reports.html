@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}All Reports - Admin{% endblock %}
+
+{% block content %}
+<div>
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-4xl font-bold text-gray-800">
+            <i class="fas fa-file-medical text-blue-600"></i> All Reports
+        </h1>
+        
+        <!-- Filters -->
+        <div class="flex gap-3">
+            <select onchange="window.location.href='?status='+this.value+'&risk={{ risk_filter }}'" 
+                    class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Reviewed" {% if status_filter == 'Reviewed' %}selected{% endif %}>Reviewed</option>
+                <option value="Urgent" {% if status_filter == 'Urgent' %}selected{% endif %}>Urgent</option>
+            </select>
+            
+            <select onchange="window.location.href='?status={{ status_filter }}&risk='+this.value" 
+                    class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all" {% if risk_filter == 'all' %}selected{% endif %}>All Risk Levels</option>
+                <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low Risk</option>
+                <option value="Medium" {% if risk_filter == 'Medium' %}selected{% endif %}>Medium Risk</option>
+                <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High Risk</option>
+            </select>
+        </div>
+    </div>
+    
+    {% if reports %}
+        <div class="space-y-6">
+            {% for report in reports %}
+            <div class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Report Information -->
+                    <div class="md:col-span-2">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800">
+                                    Report #{{ report.id }} - {{ report.cancer_type }}
+                                </h3>
+                                <p class="text-gray-600 mt-1">
+                                    <i class="fas fa-user"></i> Patient: 
+                                    <strong>{{ report.user.username }}</strong> 
+                                    ({{ report.user.email }})
+                                </p>
+                                <p class="text-gray-500 text-sm mt-1">
+                                    <i class="fas fa-clock"></i> Submitted: 
+                                    {{ report.created_at.strftime('%B %d, %Y at %H:%M') }}
+                                </p>
+                                {% if report.updated_at != report.created_at %}
+                                <p class="text-gray-500 text-sm">
+                                    <i class="fas fa-sync"></i> Last Updated: 
+                                    {{ report.updated_at.strftime('%B %d, %Y at %H:%M') }}
+                                </p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                <span class="px-4 py-2 rounded-lg font-semibold
+                                    {% if report.status == 'Urgent' %}bg-red-100 text-red-700
+                                    {% elif report.status == 'Pending' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-green-100 text-green-700{% endif %}">
+                                    {{ report.status }}
+                                </span>
+                                <span class="px-4 py-2 rounded-lg font-semibold
+                                    {% if report.risk_level == 'High' %}bg-red-100 text-red-700
+                                    {% elif report.risk_level == 'Medium' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-green-100 text-green-700{% endif %}">
+                                    {{ report.risk_level or 'Not Set' }} Risk
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Symptoms -->
+                        <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                            <p class="font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-notes-medical"></i> Reported Symptoms:
+                            </p>
+                            <p class="text-gray-600">
+                                {{ report.symptoms or 'No symptoms provided' }}
+                            </p>
+                        </div>
+                        
+                        <!-- File Attachment with Download/View Options -->
+                        {% if report.report_file %}
+                        <div class="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="bg-blue-600 p-3 rounded-lg mr-4">
+                                        <i class="fas fa-file-alt text-white text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-blue-900 text-lg">
+                                            Attached Medical Document
+                                        </p>
+                                        <p class="text-blue-700 text-sm">{{ report.report_file }}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex gap-2">
+                                    <!-- View Button (opens in new tab for PDFs/images) -->
+                                    {% set file_ext = report.report_file.split('.')[-1].lower() %}
+                                    {% if file_ext in ['pdf', 'jpg', 'jpeg', 'png'] %}
+                                    <a href="{{ url_for('admin.view_report_file', report_id=report.id) }}" 
+                                       target="_blank"
+                                       class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold flex items-center gap-2">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    {% endif %}
+                                    
+                                    <!-- Download Button -->
+                                    <a href="{{ url_for('admin.download_report', report_id=report.id) }}" 
+                                       class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-semibold flex items-center gap-2">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="mb-4 p-4 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300">
+                            <p class="text-gray-500 text-center">
+                                <i class="fas fa-file-excel text-gray-400 text-2xl mb-2"></i><br>
+                                No document attached to this report
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Current Notes -->
+                        {% if report.notes %}
+                        <div class="mb-4 p-4 bg-green-50 border-l-4 border-green-600 rounded">
+                            <p class="font-semibold text-green-900 mb-2">
+                                <i class="fas fa-comment-medical"></i> Current Doctor's Notes:
+                            </p>
+                            <p class="text-green-800">{{ report.notes }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Update Form -->
+                    <div class="md:col-span-1">
+                        <div class="bg-gray-50 p-5 rounded-lg border-2 border-gray-200 sticky top-4">
+                            <h4 class="font-bold text-gray-800 mb-4 text-lg">
+                                <i class="fas fa-edit"></i> Update Report
+                            </h4>
+                            
+                            <form method="POST" action="{{ url_for('admin.update_report', report_id=report.id) }}" 
+                                  class="space-y-4">
+                                <!-- Status Dropdown -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-flag"></i> Status
+                                    </label>
+                                    <select name="status" required
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="Pending" {% if report.status == 'Pending' %}selected{% endif %}>
+                                            ⏳ Pending Review
+                                        </option>
+                                        <option value="Reviewed" {% if report.status == 'Reviewed' %}selected{% endif %}>
+                                            ✅ Reviewed
+                                        </option>
+                                        <option value="Urgent" {% if report.status == 'Urgent' %}selected{% endif %}>
+                                            🚨 Urgent - Immediate Attention
+                                        </option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Risk Level Dropdown -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-exclamation-triangle"></i> Risk Assessment
+                                    </label>
+                                    <select name="risk_level" required
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="Low" {% if report.risk_level == 'Low' %}selected{% endif %}>
+                                            🟢 Low Risk
+                                        </option>
+                                        <option value="Medium" {% if report.risk_level == 'Medium' %}selected{% endif %}>
+                                            🟡 Medium Risk
+                                        </option>
+                                        <option value="High" {% if report.risk_level == 'High' %}selected{% endif %}>
+                                            🔴 High Risk
+                                        </option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Notes Textarea -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-stethoscope"></i> Doctor's Notes
+                                    </label>
+                                    <textarea name="notes" rows="5" 
+                                              placeholder="Add medical notes, recommendations, or observations..."
+                                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ report.notes or '' }}</textarea>
+                                </div>
+                                
+                                <!-- Action Buttons -->
+                                <div class="space-y-2">
+                                    <button type="submit" 
+                                            class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-700 transition shadow-md hover:shadow-lg">
+                                        <i class="fas fa-save"></i> Update Report
+                                    </button>
+                                    
+                                    <button type="button" 
+                                            onclick="if(confirm('Are you sure you want to delete this report? This action cannot be undone!')) { document.getElementById('delete-form-{{ report.id }}').submit(); }"
+                                            class="w-full bg-red-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-red-700 transition shadow-md hover:shadow-lg">
+                                        <i class="fas fa-trash"></i> Delete Report
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <!-- Hidden Delete Form -->
+                            <form id="delete-form-{{ report.id }}" method="POST" 
+                                  action="{{ url_for('admin.delete_report', report_id=report.id) }}" 
+                                  style="display: none;">
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-lg shadow-lg p-12 text-center">
+            <i class="fas fa-inbox text-gray-300 text-6xl mb-4"></i>
+            <h3 class="text-2xl font-bold text-gray-600 mb-2">No Reports Found</h3>
+            <p class="text-gray-500">There are no reports matching your filters.</p>
+            <a href="{{ url_for('admin.reports') }}" class="mt-4 inline-block text-blue-600 hover:underline font-semibold">
+                Clear Filters
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    select:focus, textarea:focus {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+</style>
+{% endblock %}

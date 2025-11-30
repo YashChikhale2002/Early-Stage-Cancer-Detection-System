@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-4xl font-bold mb-8 text-gray-800">
+        <i class="fas fa-users text-blue-600"></i> Manage Users
+    </h1>
+    
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        {% if users %}
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+                        <tr>
+                            <th class="px-6 py-4 text-left font-semibold">ID</th>
+                            <th class="px-6 py-4 text-left font-semibold">Username</th>
+                            <th class="px-6 py-4 text-left font-semibold">Email</th>
+                            <th class="px-6 py-4 text-left font-semibold">Reports Submitted</th>
+                            <th class="px-6 py-4 text-left font-semibold">Joined Date</th>
+                            <th class="px-6 py-4 text-center font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for user in users %}
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 text-gray-700 font-medium">{{ user.id }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                        {{ user.username[0].upper() }}
+                                    </div>
+                                    <span class="font-semibold text-gray-800">{{ user.username }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-gray-600">
+                                <i class="fas fa-envelope text-gray-400"></i> {{ user.email }}
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                    {{ user.reports|length }} reports
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-600">
+                                <i class="fas fa-calendar"></i> {{ user.created_at.strftime('%B %d, %Y') }}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex justify-center gap-2">
+                                    <a href="{{ url_for('admin.reports') }}?user={{ user.id }}" 
+                                       class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition text-sm font-semibold">
+                                        <i class="fas fa-eye"></i> View Reports
+                                    </a>
+                                    
+                                    <form method="POST" 
+                                          action="{{ url_for('admin.delete_user', user_id=user.id) }}" 
+                                          onsubmit="return confirm('Are you sure you want to delete user \'{{ user.username }}\'? This will also delete all their reports!');"
+                                          class="inline">
+                                        <button type="submit" 
+                                                class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition text-sm font-semibold">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                <p class="text-gray-600">
+                    <strong>Total Users:</strong> {{ users|length }}
+                </p>
+            </div>
+        {% else %}
+            <div class="p-12 text-center">
+                <i class="fas fa-users-slash text-gray-300 text-6xl mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-600 mb-2">No Users Found</h3>
+                <p class="text-gray-500">No registered users in the system yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

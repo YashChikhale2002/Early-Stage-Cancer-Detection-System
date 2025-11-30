@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-4xl font-bold mb-8 text-gray-800">
+        <i class="fas fa-tachometer-alt text-blue-600"></i> Admin Dashboard
+    </h1>
+    
+    <!-- Statistics Cards -->
+    <div class="grid md:grid-cols-4 gap-6 mb-8">
+        <a href="{{ url_for('admin.users') }}" class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Total Users</p>
+                    <p class="text-4xl font-bold text-blue-600 mt-2">{{ total_users }}</p>
+                    <p class="text-sm text-gray-500 mt-1">Registered patients</p>
+                </div>
+                <div class="bg-blue-100 p-4 rounded-full">
+                    <i class="fas fa-users text-blue-600 text-3xl"></i>
+                </div>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('admin.reports') }}" class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Total Reports</p>
+                    <p class="text-4xl font-bold text-green-600 mt-2">{{ total_reports }}</p>
+                    <p class="text-sm text-gray-500 mt-1">All submissions</p>
+                </div>
+                <div class="bg-green-100 p-4 rounded-full">
+                    <i class="fas fa-file-medical text-green-600 text-3xl"></i>
+                </div>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('admin.reports') }}?status=Pending" class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Pending Reviews</p>
+                    <p class="text-4xl font-bold text-yellow-600 mt-2">{{ pending_reports }}</p>
+                    <p class="text-sm text-gray-500 mt-1">Need attention</p>
+                </div>
+                <div class="bg-yellow-100 p-4 rounded-full">
+                    <i class="fas fa-clock text-yellow-600 text-3xl"></i>
+                </div>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('admin.reports') }}?status=Urgent" class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Urgent Cases</p>
+                    <p class="text-4xl font-bold text-red-600 mt-2">{{ urgent_reports }}</p>
+                    <p class="text-sm text-gray-500 mt-1">Immediate action</p>
+                </div>
+                <div class="bg-red-100 p-4 rounded-full">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-3xl"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <a href="{{ url_for('admin.reports') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg shadow-lg p-6 hover:from-blue-600 hover:to-blue-700 transition">
+            <i class="fas fa-file-medical-alt text-3xl mb-3"></i>
+            <h3 class="text-xl font-bold">Manage All Reports</h3>
+            <p class="text-blue-100 text-sm">Review and update patient reports</p>
+        </a>
+        
+        <a href="{{ url_for('admin.users') }}" class="bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg shadow-lg p-6 hover:from-purple-600 hover:to-purple-700 transition">
+            <i class="fas fa-users-cog text-3xl mb-3"></i>
+            <h3 class="text-xl font-bold">Manage Users</h3>
+            <p class="text-purple-100 text-sm">View and manage registered users</p>
+        </a>
+        
+        <a href="{{ url_for('admin.reports') }}?status=Pending" class="bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg shadow-lg p-6 hover:from-orange-600 hover:to-orange-700 transition">
+            <i class="fas fa-tasks text-3xl mb-3"></i>
+            <h3 class="text-xl font-bold">Pending Reviews</h3>
+            <p class="text-orange-100 text-sm">{{ pending_reports }} reports waiting for review</p>
+        </a>
+    </div>
+    
+    <!-- Recent Reports Table -->
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-800">
+                <i class="fas fa-history text-blue-600"></i> Recent Reports
+            </h2>
+        </div>
+        
+        {% if recent_reports %}
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-100 border-b border-gray-200">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">ID</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Patient</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Cancer Type</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Risk Level</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Date</th>
+                            <th class="px-6 py-3 text-center text-sm font-semibold text-gray-700">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for report in recent_reports %}
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 text-gray-700 font-medium">#{{ report.id }}</td>
+                            <td class="px-6 py-4">
+                                <div>
+                                    <p class="font-semibold text-gray-800">{{ report.user.username }}</p>
+                                    <p class="text-sm text-gray-500">{{ report.user.email }}</p>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-gray-700">{{ report.cancer_type }}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-3 py-1 rounded-full text-sm font-semibold
+                                    {% if report.risk_level == 'High' %}bg-red-100 text-red-700
+                                    {% elif report.risk_level == 'Medium' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-green-100 text-green-700{% endif %}">
+                                    {{ report.risk_level or 'Not Set' }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-3 py-1 rounded-full text-sm font-semibold
+                                    {% if report.status == 'Urgent' %}bg-red-100 text-red-700
+                                    {% elif report.status == 'Pending' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-green-100 text-green-700{% endif %}">
+                                    {{ report.status }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-600">
+                                {{ report.created_at.strftime('%Y-%m-%d') }}
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <a href="{{ url_for('admin.reports') }}" 
+                                   class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold inline-block">
+                                    <i class="fas fa-edit"></i> Review
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 text-center">
+                <a href="{{ url_for('admin.reports') }}" class="text-blue-600 hover:text-blue-800 font-semibold hover:underline">
+                    View All Reports →
+                </a>
+            </div>
+        {% else %}
+            <div class="p-8 text-center text-gray-500">
+                <i class="fas fa-inbox text-4xl mb-2"></i>
+                <p>No reports submitted yet</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

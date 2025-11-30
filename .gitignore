@@ -1,0 +1,52 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / editor configs
+.vscode/
+.idea/
+*.iml
+
+# Local config and environment
+*.env
+.env.*
+*.log
+
+# Flask / instance data
+instance/
+*.sqlite3
+*.db
+
+# Uploads (user-uploaded medical reports)
+app/static/uploads/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Build / distribution
+build/
+dist/
+.eggs/
+*.egg-info/
+*.manifest
+*.spec
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Migrations cache
+migrations/__pycache__/

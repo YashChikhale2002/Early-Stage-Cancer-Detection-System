@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Results{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Risk Level Card -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">AI Prediction Results</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-gradient-to-br from-{{ 'red' if prediction.risk_level in ['High', 'Very High'] else 'yellow' if prediction.risk_level == 'Medium' else 'green' }}-100 to-{{ 'red' if prediction.risk_level in ['High', 'Very High'] else 'yellow' if prediction.risk_level == 'Medium' else 'green' }}-200 rounded-lg p-6 text-center">
+                <p class="text-sm text-gray-600 mb-2">Risk Level</p>
+                <p class="text-3xl font-bold text-{{ 'red' if prediction.risk_level in ['High', 'Very High'] else 'yellow' if prediction.risk_level == 'Medium' else 'green' }}-700">
+                    {{ prediction.risk_level }}
+                </p>
+            </div>
+            
+            <div class="bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg p-6 text-center">
+                <p class="text-sm text-gray-600 mb-2">Confidence Score</p>
+                <p class="text-3xl font-bold text-blue-700">{{ prediction.confidence }}%</p>
+            </div>
+            
+            <div class="bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg p-6 text-center">
+                <p class="text-sm text-gray-600 mb-2">Risk Percentage</p>
+                <p class="text-3xl font-bold text-purple-700">{{ prediction.risk_percentage }}%</p>
+            </div>
+        </div>
+
+        <!-- Alert based on risk level -->
+        {% if prediction.risk_level in ['High', 'Very High'] %}
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
+            <p class="font-semibold text-red-800">⚠️ High Risk Detected</p>
+            <p class="text-sm text-red-700 mt-1">Please consult with a healthcare professional immediately for proper evaluation.</p>
+        </div>
+        {% elif prediction.risk_level == 'Medium' %}
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
+            <p class="font-semibold text-yellow-800">⚡ Moderate Risk</p>
+            <p class="text-sm text-yellow-700 mt-1">Consider scheduling a checkup and following the recommendations below.</p>
+        </div>
+        {% else %}
+        <div class="bg-green-50 border-l-4 border-green-500 p-4 mb-6">
+            <p class="font-semibold text-green-800">✓ Low Risk</p>
+            <p class="text-sm text-green-700 mt-1">Continue maintaining healthy lifestyle habits and regular checkups.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recommendations -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Personalized Recommendations</h3>
+        <ul class="space-y-3">
+            {% for recommendation in prediction.recommendations %}
+            <li class="flex items-start">
+                <svg class="w-6 h-6 text-blue-600 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-gray-700">{{ recommendation }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Patient Information Summary -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Your Information</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div><span class="font-semibold">Age:</span> {{ patient_data.age }}</div>
+            <div><span class="font-semibold">Gender:</span> {{ patient_data.gender|title }}</div>
+            <div><span class="font-semibold">Cancer Type:</span> {{ patient_data.cancer_type }}</div>
+            <div><span class="font-semibold">BMI:</span> {{ patient_data.bmi }}</div>
+            <div><span class="font-semibold">Smoking:</span> {{ patient_data.smoking|title }}</div>
+            <div><span class="font-semibold">Alcohol:</span> {{ patient_data.alcohol|title }}</div>
+            <div><span class="font-semibold">Exercise:</span> {{ patient_data.exercise_frequency }}x/week</div>
+            <div><span class="font-semibold">Sleep:</span> {{ patient_data.sleep_hours }} hours</div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex space-x-4">
+        <a href="{{ url_for('user.ai_predictions') }}" 
+           class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">
+            View History
+        </a>
+        <a href="{{ url_for('user.ai_predict') }}" 
+           class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+            New Prediction
+        </a>
+        <a href="{{ url_for('user.dashboard') }}" 
+           class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

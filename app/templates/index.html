@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center">
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg shadow-xl p-12 mb-12">
+        <h1 class="text-5xl font-bold mb-4">Early Stage Cancer Detection System</h1>
+        <p class="text-xl mb-8">Advanced AI-powered cancer screening and risk assessment platform</p>
+        <div class="space-x-4">
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register') }}" class="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 inline-block">
+                    Get Started
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 inline-block">
+                    Login
+                </a>
+            {% else %}
+                <a href="{% if current_user.is_admin %}{{ url_for('admin.dashboard') }}{% else %}{{ url_for('user.dashboard') }}{% endif %}" class="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 inline-block">
+                    Go to Dashboard
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="grid md:grid-cols-3 gap-8 mb-12">
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+            <div class="text-blue-600 text-5xl mb-4">
+                <i class="fas fa-microscope"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Early Detection</h3>
+            <p class="text-gray-600">Advanced screening algorithms to detect cancer at early stages when treatment is most effective</p>
+        </div>
+        
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+            <div class="text-purple-600 text-5xl mb-4">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Risk Assessment</h3>
+            <p class="text-gray-600">Comprehensive risk analysis based on symptoms, medical history, and diagnostic reports</p>
+        </div>
+        
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+            <div class="text-green-600 text-5xl mb-4">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Expert Review</h3>
+            <p class="text-gray-600">Medical professionals review and provide recommendations based on your reports</p>
+        </div>
+    </div>
+
+    <!-- Cancer Types -->
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <h2 class="text-3xl font-bold mb-6">Cancer Types We Screen</h2>
+        <div class="grid md:grid-cols-4 gap-4">
+            <div class="p-4 bg-blue-50 rounded">
+                <i class="fas fa-ribbon text-pink-500 text-2xl mb-2"></i>
+                <p class="font-semibold">Breast Cancer</p>
+            </div>
+            <div class="p-4 bg-blue-50 rounded">
+                <i class="fas fa-lungs text-blue-500 text-2xl mb-2"></i>
+                <p class="font-semibold">Lung Cancer</p>
+            </div>
+            <div class="p-4 bg-blue-50 rounded">
+                <i class="fas fa-heartbeat text-red-500 text-2xl mb-2"></i>
+                <p class="font-semibold">Colorectal Cancer</p>
+            </div>
+            <div class="p-4 bg-blue-50 rounded">
+                <i class="fas fa-dna text-purple-500 text-2xl mb-2"></i>
+                <p class="font-semibold">Prostate Cancer</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

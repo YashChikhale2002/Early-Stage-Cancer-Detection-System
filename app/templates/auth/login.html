@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Cancer Detection System{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="bg-white rounded-lg shadow-xl p-8">
+        <h2 class="text-3xl font-bold text-center mb-6 text-gray-800">
+            <i class="fas fa-sign-in-alt text-blue-600"></i> Login
+        </h2>
+        
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Email Address</label>
+                <input type="email" name="email" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="Enter your email">
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                <input type="password" name="password" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="Enter your password">
+            </div>
+            
+            <div class="mb-6">
+                <label class="flex items-center">
+                    <input type="checkbox" name="remember" class="mr-2">
+                    <span class="text-gray-700">Remember me</span>
+                </label>
+            </div>
+            
+            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+                Login
+            </button>
+        </form>
+        
+        <div class="text-center mt-6">
+            <p class="text-gray-600">
+                Don't have an account? 
+                <a href="{{ url_for('auth.register') }}" class="text-blue-600 hover:underline">Register here</a>
+            </p>
+        </div>
+        
+        <div class="mt-6 p-4 bg-gray-100 rounded">
+            <p class="text-sm text-gray-600 font-semibold">Demo Credentials:</p>
+            <p class="text-sm text-gray-600">Admin: admin@cancer.com / admin123</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

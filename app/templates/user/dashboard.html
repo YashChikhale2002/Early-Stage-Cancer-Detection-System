@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-4xl font-bold mb-8 text-gray-800">
+        <i class="fas fa-chart-line text-blue-600"></i> My Dashboard
+    </h1>
+    
+    <!-- Statistics -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Total Reports</p>
+                    <p class="text-3xl font-bold text-blue-600">{{ total_reports }}</p>
+                </div>
+                <i class="fas fa-file-medical text-blue-600 text-4xl"></i>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Pending Reviews</p>
+                    <p class="text-3xl font-bold text-yellow-600">{{ pending_reports }}</p>
+                </div>
+                <i class="fas fa-clock text-yellow-600 text-4xl"></i>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Appointments</p>
+                    <p class="text-3xl font-bold text-green-600">{{ appointments|length }}</p>
+                </div>
+                <i class="fas fa-calendar text-green-600 text-4xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <a href="{{ url_for('user.upload') }}" class="bg-blue-600 text-white rounded-lg shadow-lg p-6 hover:bg-blue-700 transition">
+            <i class="fas fa-upload text-3xl mb-2"></i>
+            <h3 class="text-2xl font-bold">Upload New Report</h3>
+            <p>Submit your medical reports for analysis</p>
+        </a>
+        
+        <a href="{{ url_for('user.history') }}" class="bg-purple-600 text-white rounded-lg shadow-lg p-6 hover:bg-purple-700 transition">
+            <i class="fas fa-history text-3xl mb-2"></i>
+            <h3 class="text-2xl font-bold">View History</h3>
+            <p>Check your past reports and results</p>
+        </a>
+        
+        <!-- NEW: AI Prediction Card -->
+        <a href="{{ url_for('user.ai_predict') }}" class="bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-lg shadow-lg p-6 hover:from-indigo-700 hover:to-purple-700 transition">
+            <i class="fas fa-brain text-3xl mb-2"></i>
+            <h3 class="text-2xl font-bold">AI Risk Prediction</h3>
+            <p>Get AI-powered cancer risk assessment</p>
+        </a>
+    </div>
+    
+    <!-- Recent Reports -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold mb-4 text-gray-800">Recent Reports</h2>
+        
+        {% if recent_reports %}
+            <div class="space-y-4">
+                {% for report in recent_reports %}
+                <div class="border rounded-lg p-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-lg">{{ report.cancer_type }}</h3>
+                            <p class="text-gray-600 text-sm">{{ report.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        </div>
+                        <div>
+                            <span class="px-3 py-1 rounded text-sm
+                                {% if report.status == 'Urgent' %}bg-red-100 text-red-700
+                                {% elif report.status == 'Pending' %}bg-yellow-100 text-yellow-700
+                                {% else %}bg-green-100 text-green-700{% endif %}">
+                                {{ report.status }}
+                            </span>
+                            <span class="ml-2 px-3 py-1 rounded text-sm
+                                {% if report.risk_level == 'High' %}bg-red-100 text-red-700
+                                {% elif report.risk_level == 'Medium' %}bg-yellow-100 text-yellow-700
+                                {% else %}bg-green-100 text-green-700{% endif %}">
+                                {{ report.risk_level or 'N/A' }} Risk
+                            </span>
+                        </div>
+                    </div>
+                    {% if report.notes %}
+                    <div class="mt-2 p-2 bg-blue-50 rounded">
+                        <p class="text-sm"><strong>Doctor's Notes:</strong> {{ report.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500 text-center py-8">No reports yet. Upload your first report to get started!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

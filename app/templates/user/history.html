@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Report History{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-4xl font-bold mb-8 text-gray-800">
+        <i class="fas fa-history text-blue-600"></i> My Report History
+    </h1>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        {% if reports %}
+            <div class="space-y-6">
+                {% for report in reports %}
+                <div class="border rounded-lg p-6 hover:shadow-lg transition">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-800">{{ report.cancer_type }}</h3>
+                            <p class="text-gray-500 text-sm">Report ID: #{{ report.id }}</p>
+                            <p class="text-gray-500 text-sm">Submitted: {{ report.created_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="block mb-2 px-4 py-2 rounded font-semibold
+                                {% if report.status == 'Urgent' %}bg-red-100 text-red-700
+                                {% elif report.status == 'Pending' %}bg-yellow-100 text-yellow-700
+                                {% else %}bg-green-100 text-green-700{% endif %}">
+                                {{ report.status }}
+                            </span>
+                            <span class="block px-4 py-2 rounded font-semibold
+                                {% if report.risk_level == 'High' %}bg-red-100 text-red-700
+                                {% elif report.risk_level == 'Medium' %}bg-yellow-100 text-yellow-700
+                                {% else %}bg-green-100 text-green-700{% endif %}">
+                                {{ report.risk_level or 'Pending' }} Risk
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <p class="text-gray-700"><strong>Symptoms:</strong></p>
+                        <p class="text-gray-600">{{ report.symptoms or 'Not provided' }}</p>
+                    </div>
+                    
+                    {% if report.report_file %}
+                    <div class="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-blue-900 font-semibold">
+                                    <i class="fas fa-file-alt text-blue-600"></i> 
+                                    Attached Document
+                                </p>
+                                <p class="text-blue-700 text-sm">{{ report.report_file }}</p>
+                            </div>
+                            <a href="{{ url_for('user.download_my_report', report_id=report.id) }}" 
+                               class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-semibold">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if report.notes %}
+                    <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded">
+                        <p class="font-semibold text-blue-900 mb-1">
+                            <i class="fas fa-user-md"></i> Doctor's Notes:
+                        </p>
+                        <p class="text-blue-800">{{ report.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-12">
+                <i class="fas fa-inbox text-gray-300 text-6xl mb-4"></i>
+                <p class="text-gray-500 text-lg mb-4">No reports found</p>
+                <a href="{{ url_for('user.upload') }}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 inline-block">
+                    <i class="fas fa-upload"></i> Upload Your First Report
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
